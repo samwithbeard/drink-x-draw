@@ -66,7 +66,8 @@ function pdf(breite,hoehe,dateiname,schrift){
   zeile('Drink X Draw',schrift*1.7,true,47);
   zeile('Zeichnen, schnipseln, trinken — Aarau',schrift*0.85,false,120);
   y+=schrift*0.25;
-  if(daten.naechster) zeile(daten.naechster,schrift*1.05,true);
+  zeile("What's up?",schrift*1.05,true);
+  if(daten.naechster && !daten.naechster.includes('Bald wird')) zeile(daten.naechster,schrift*1.05,true);
   if(daten.details) zeile(daten.details.replace(/\n/g,' · '),schrift*0.85,false,90);
   for(const a of daten.accounts){
     y+=schrift*0.3; zeile(a.name,schrift,true);
