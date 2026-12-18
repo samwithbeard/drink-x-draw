@@ -63,17 +63,12 @@ function pdf(breite,hoehe,dateiname,schrift){
       doc.text(z,rand,y); y+=groesse*0.42;
     }
   };
-  zeile('Drink X Draw',schrift*1.7,true,47);
-  zeile('Zeichnen, schnipseln, trinken — Aarau',schrift*0.85,false,120);
-  y+=schrift*0.25;
-  zeile("What's up?",schrift*1.05,true);
-  if(daten.naechster && !daten.naechster.includes('Bald wird')) zeile(daten.naechster,schrift*1.05,true);
-  if(daten.details) zeile(daten.details.replace(/\n/g,' · '),schrift*0.85,false,90);
+  zeile("What's Up",schrift*1.9,true,47);
+  y+=schrift*0.35;
   for(const a of daten.accounts){
     y+=schrift*0.3; zeile(a.name,schrift,true);
     for(const t of a.termine) zeile('· '+t,schrift*0.88,false,60);
   }
-  y+=schrift*0.4; zeile('drinkanddrawaarau.ch',schrift*0.85,false,120);
   doc.save(dateiname);
 }
 document.getElementById('a6').onclick=()=>pdf(105,148,'drink-x-draw-programm-a6.pdf',9);
