@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drink X Draw — Programm drucken</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:#111;font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;line-height:1.6;font-size:17px}
+  main{max-width:640px;margin:0 auto;padding:3rem 1.5rem}
+  h1{font-size:1.6rem;margin:0 0 .5rem}
+  .sub{color:#777;margin:0 0 2rem}
+  button{font:inherit;background:#2f5180;color:#fff;border:none;border-radius:.4rem;padding:.7rem 1.2rem;margin:0 .5rem .8rem 0;cursor:pointer}
+  button:hover{background:#24406a}
+  #vorschau{border:1px solid #ddd;padding:1.2rem;margin-top:1.5rem;font-size:.9rem}
+  #vorschau h2{margin:0 0 .2rem;font-size:1.1rem}
+  #vorschau .name{font-weight:600;margin-top:.8rem}
+  #vorschau ul{margin:.1rem 0;padding-left:1.1rem}
+  a{color:#111}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>Programm drucken</h1>
+  <p class="sub">Für den Shop-Koffer: alle kommenden Termine als Postkarte zum Ausdrucken. Die Daten kommen direkt von der Startseite und sind so aktuell wie dort.</p>
+  <button id="a6">PDF Postkarte A6 (105 × 148 mm)</button>
+  <button id="a9">PDF A9 (37 × 52 mm)</button>
+  <div id="vorschau">Lade Termine …</div>
+  <p style="margin-top:1.5rem"><a href="index.html">← Zurück zur Startseite</a></p>
+</main>
+<script>
+let daten = null;
+async function laden(){
+  const html = await (await fetch('index.html')).text();
+  const doc = new DOMParser().parseFromString(html,'text/html');
+  const naechster = doc.querySelector('.datum')?.textContent.trim() || '';
+  const details = doc.querySelector('.details')?.innerText.trim() || '';
+  const accounts = [];
+  doc.querySelectorAll('.account').forEach(a=>{
+    const name = a.querySelector('.name')?.firstChild?.textContent.replace('·','').trim() || '';
+    const termine = [...a.querySelectorAll('li')].map(li=>li.textContent.trim());
+    if(termine.length) accounts.push({name,termine});
+  });
+  daten = {naechster,details,accounts};
+  document.getElementById('vorschau').innerHTML =
+    '<h2>Drink X Draw — Programm</h2><div>'+naechster+'</div>' +
+    accounts.map(a=>'<div class="name">'+a.name+'</div><ul>'+
+      a.termine.map(t=>'<li>'+t+'</li>').join('')+'</ul>').join('') +
+    '<div style="margin-top:.8rem;color:#777">drinkanddrawaarau.ch</div>';
+}
+function pdf(breite,hoehe,dateiname,schrift){
+  if(!daten) return;
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({unit:'mm',format:[breite,hoehe],orientation:breite<hoehe?'portrait':'landscape'});
+  const rand = breite*0.08, maxB = breite-2*rand;
+  let y = rand+schrift*0.45;
+  const zeile=(text,groesse,fett,farbe)=>{
+    doc.setFont('helvetica',fett?'bold':'normal'); doc.setFontSize(groesse);
+    doc.setTextColor(farbe||20);
+    for(const z of doc.splitTextToSize(text,maxB)){
+      if(y>hoehe-rand){doc.addPage([breite,hoehe]);y=rand+schrift*0.45;}
+      doc.text(z,rand,y); y+=groesse*0.42;
+    }
+  };
+  zeile('Drink X Draw',schrift*1.7,true,47);
+  zeile('Zeichnen, schnipseln, trinken — Aarau',schrift*0.85,false,120);
+  y+=schrift*0.25;
+  if(daten.naechster) zeile(daten.naechster,schrift*1.05,true);
+  if(daten.details) zeile(daten.details.replace(/\n/g,' · '),schrift*0.85,false,90);
+  for(const a of daten.accounts){
+    y+=schrift*0.3; zeile(a.name,schrift,true);
+    for(const t of a.termine) zeile('· '+t,schrift*0.88,false,60);
+  }
+  y+=schrift*0.4; zeile('drinkanddrawaarau.ch',schrift*0.85,false,120);
+  doc.save(dateiname);
+}
+document.getElementById('a6').onclick=()=>pdf(105,148,'drink-x-draw-programm-a6.pdf',9);
+document.getElementById('a9').onclick=()=>pdf(37,52,'drink-x-draw-programm-a9.pdf',5);
+laden().catch(()=>{document.getElementById('vorschau').textContent='Termine konnten nicht geladen werden.';});
+</script>
+</body>
+</html>
